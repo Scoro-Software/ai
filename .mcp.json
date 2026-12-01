@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "scoro": {
+      "type": "http",
+      "url": "https://${user_config.site_hostname}/mcp/v2"
+    }
+  }
+}

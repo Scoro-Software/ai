@@ -1,31 +1,64 @@
 # Scoro AI
 
-AI tooling for building on Scoro — skills, agents, and integrations for AI coding assistants.
+The Scoro plugin for Claude. It connects Claude to your own Scoro site, so you can work with your Scoro data in plain language, and it teaches AI coding assistants how to build on the Scoro API v4.
 
-## What's here
+## What's in the plugin
 
-| Directory | Description |
-|---|---|
-| [`skills/`](./skills/) | Agent skills that teach AI coding assistants how to use Scoro APIs correctly |
+| Part | What it does | Who it is for |
+|---|---|---|
+| Scoro MCP server ([`.mcp.json`](./.mcp.json)) | Connects Claude to the MCP server of your Scoro site, which gives Claude tools for reading and changing your Scoro data | Everyone who works in Scoro |
+| API v4 skill ([`skills/`](./skills/)) | Teaches Claude how to write correct code against Scoro's public REST API | Developers building integrations |
+
+Claude uses the MCP tools for everyday requests such as "what is on my task list this week?" and the API skill when you are writing code against the REST API.
+
+## Enter your Scoro site address
+
+Every Scoro site has its own address, so the plugin asks for yours once. Enter the address you open Scoro at, without `https://` and without anything after the domain:
+
+```
+yourcompany.scoro.com
+```
+
+The address ends in `.com`, `.ee`, `.lt` or `.lv`. The plugin connects to `https://<your site address>/mcp/v2`.
+
+## Sign in
+
+The plugin holds no passwords, API keys or tokens. The first time Claude connects to your site, your browser opens Scoro's sign-in page and you log in with your own Scoro account (OAuth). Claude stores the resulting access securely and renews it for you. To sign out in Claude Code, open `/mcp`, pick the Scoro server and choose **Clear authentication**.
+
+## What the plugin connects to
+
+- Your Scoro site at `https://<your site address>/mcp/v2`. Your Scoro data is available to Claude only after you sign in.
+- Nothing else by itself. The plugin has no hooks, scripts or local programs. When you ask a coding agent to generate an API client, the API skill tells it to read the public OpenAPI schema at `https://api.scoro.com/api/v4/reference/openapi`.
+
+## Where it works
+
+| App | Scoro MCP server | API v4 skill |
+|---|---|---|
+| Claude Code | Connects. Claude Code asks for your site address when you install or enable the plugin | Loads |
+| Cowork | Not connected by the plugin: Cowork does not ask for the site address | Loads |
+| Claude chat (web, desktop and mobile apps) | Not connected by the plugin: chat skips a server whose address the user supplies | Loads |
+
+This follows Anthropic's [platform support table](https://claude.com/docs/plugins/platform-support) for plugins.
 
 ## Install in Claude Code
 
-This repo is a Claude Code plugin that bundles every skill under `skills/`. Add it from the [Claude plugin directory](https://claude.ai/directory) on claude.ai; it then loads in your Claude Code sessions too. To try a clone for one session instead:
+Install the plugin in `/plugin` inside Claude Code, which asks for your Scoro site address, or add it from the [Claude plugin directory](https://claude.ai/directory) on claude.ai. If Claude Code has not asked for the address, or you want to change it, run `/plugin configure scoro`. Then run `/mcp`, pick the Scoro server and sign in.
+
+To try a clone for one session instead:
 
 ```bash
 git clone https://github.com/Scoro-Software/ai.git
+echo '{"site_hostname":"yourcompany.scoro.com"}' | claude --plugin-dir ./ai plugin configure scoro@inline --values-stdin
 claude --plugin-dir ./ai
 ```
 
-Claude then loads the API skill on its own when a task touches the Scoro API, or you can invoke it with `/scoro:api-best-practices`.
+Until a site address is set, Claude Code leaves the Scoro server out and loads only the skill.
+
+Claude loads the API skill on its own when a task involves code against the Scoro API, or you can invoke it with `/scoro:api-best-practices`.
 
 The API skill ships starter configs for generating a typed client or an endpoint reference from the public OpenAPI schema with openapi-generator; it needs openapi-generator installed (see [`skills/api-best-practices/openapi-generator/README.md`](./skills/api-best-practices/openapi-generator/README.md)).
 
 For Cursor, Copilot, Windsurf, or any other agent, see [`skills/README.md`](./skills/README.md) — those platforms don't support Claude plugins, so the skills install there by file copy or raw-URL reference.
-
-## Getting started
-
-Browse the relevant directory for what you're building. Each sub-directory has its own README with installation instructions and usage guidance.
 
 ## Contributing
 
