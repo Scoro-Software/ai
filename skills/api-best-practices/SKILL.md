@@ -1,6 +1,6 @@
 ---
 name: api-best-practices
-description: "Use whenever code or a task reads or writes Scoro data through its API: building an integration, syncing Scoro with a CRM, accounting, payroll or expense tool, exporting or reporting on Scoro data, or porting code from Scoro API v2. Applies even when the user does not name the API version. Code cues: *.scoro.com/api or api.scoro.com URLs, a Scoro OAuth app, Scoro webhooks, 403 insufficient_scope, or v2 tells such as apiKey, user_token and /api/v2/. For Scoro's public REST API, not Scoro's own codebase or UI."
+description: "Use when the user is writing, reviewing or debugging code against Scoro's public REST API: building an integration, syncing Scoro with a CRM, accounting, payroll or expense tool, scripting an export or report, or porting code from Scoro API v2. Applies even when the user does not name the API version. For everyday requests about the user's own Scoro data (look something up, create or update a task, project, quote, invoice or time entry), prefer the Scoro MCP server's tools when they are connected, and do not load this skill for those. Code cues: *.scoro.com/api or api.scoro.com URLs, a Scoro OAuth app, Scoro webhooks, 403 insufficient_scope, or v2 tells such as apiKey, user_token and /api/v2/. For Scoro's public REST API, not Scoro's own codebase or UI."
 ---
 
 # Scoro API v4 Best Practices

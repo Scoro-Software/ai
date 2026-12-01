@@ -1,8 +1,8 @@
 {
   "name": "scoro",
   "displayName": "Scoro",
-  "description": "Skills that teach AI coding agents how to build on the Scoro API v4",
-  "version": "0.9.4",
+  "description": "Connect Claude to your Scoro site through the Scoro MCP server, and teach coding agents how to build on the Scoro API v4",
+  "version": "0.10.0",
   "author": {
     "name": "Scoro",
     "email": "help@scoro.com",
@@ -15,5 +15,13 @@
   "privacyPolicyUrl": "https://www.scoro.com/privacy-policy",
   "termsOfServiceUrl": "https://www.scoro.com/terms-of-use/",
   "license": "Apache-2.0",
-  "keywords": ["scoro", "api", "crm", "finance", "project-management", "psa", "automation"]
+  "userConfig": {
+    "site_hostname": {
+      "type": "string",
+      "title": "Scoro site address",
+      "description": "The address you open Scoro at, without https:// and without anything after the domain. Example: yourcompany.scoro.com. It ends in .com, .ee, .lt or .lv.",
+      "required": true
+    }
+  },
+  "keywords": ["scoro", "mcp", "api", "crm", "finance", "project-management", "psa", "automation"]
 }
