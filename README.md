@@ -1,6 +1,6 @@
 # Scoro AI
 
-The Scoro plugin for Claude. It connects Claude to your own Scoro site, so you can ask about and update your projects, tasks, quotes, invoices and time entries in plain language, and it teaches AI coding assistants how to build on the Scoro API v4.
+The Scoro plugin for Claude. It connects Claude to your own Scoro site, so you can work with your Scoro data in plain language, and it teaches AI coding assistants how to build on the Scoro API v4.
 
 ## What's in the plugin
 
@@ -23,7 +23,7 @@ The address ends in `.com`, `.ee`, `.lt` or `.lv`. The plugin connects to `https
 
 ## Sign in
 
-The plugin holds no passwords, API keys or tokens. The first time Claude connects to your site, your browser opens Scoro's sign-in page and you log in with your own Scoro account (OAuth). Claude stores the resulting access securely and renews it for you. To sign out, remove the access in Claude's connector settings, or in Claude Code open `/mcp`, pick the Scoro server and choose **Clear authentication**.
+The plugin holds no passwords, API keys or tokens. The first time Claude connects to your site, your browser opens Scoro's sign-in page and you log in with your own Scoro account (OAuth). Claude stores the resulting access securely and renews it for you. To sign out in Claude Code, open `/mcp`, pick the Scoro server and choose **Clear authentication**.
 
 ## What the plugin connects to
 
@@ -35,14 +35,14 @@ The plugin holds no passwords, API keys or tokens. The first time Claude connect
 | App | Scoro MCP server | API v4 skill |
 |---|---|---|
 | Claude Code | Connects. Claude Code asks for your site address when you install or enable the plugin | Loads |
-| Cowork | Not connected by the plugin yet: Cowork does not ask for the site address | Loads |
-| Claude chat (web, desktop and mobile apps) | Not connected by the plugin yet: chat skips a server whose address the user supplies | Loads |
+| Cowork | Not connected by the plugin: Cowork does not ask for the site address | Loads |
+| Claude chat (web, desktop and mobile apps) | Not connected by the plugin: chat skips a server whose address the user supplies | Loads |
 
 This follows Anthropic's [platform support table](https://claude.com/docs/plugins/platform-support) for plugins.
 
 ## Install in Claude Code
 
-Add the plugin from the [Claude plugin directory](https://claude.ai/directory) on claude.ai, or install it in `/plugin` inside Claude Code. Claude Code then asks for your Scoro site address. Run `/mcp`, pick the Scoro server and sign in. You can change the address later with `/plugin configure scoro`.
+Install the plugin in `/plugin` inside Claude Code, which asks for your Scoro site address, or add it from the [Claude plugin directory](https://claude.ai/directory) on claude.ai. If Claude Code has not asked for the address, or you want to change it, run `/plugin configure scoro`. Then run `/mcp`, pick the Scoro server and sign in.
 
 To try a clone for one session instead:
 
