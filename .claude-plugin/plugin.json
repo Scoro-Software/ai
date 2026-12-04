@@ -2,7 +2,7 @@
   "name": "scoro",
   "displayName": "Scoro",
   "description": "Connect Claude to your Scoro site through the Scoro MCP server, and teach coding agents how to build on the Scoro API v4",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "author": {
     "name": "Scoro",
     "email": "help@scoro.com",

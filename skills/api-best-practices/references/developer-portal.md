@@ -29,7 +29,7 @@ Open **Developer site configuration** (the settings page) once and enter your Sc
 ## Create the app
 
 1. Click **Create app**. The editor opens with a header (app name, app type) and the **Setup** tab.
-2. Fill in the name and the Setup tab (every choice is explained below). The first save needs: a name (3 to 255 characters, unique), the app type, the authentication type, at least one callback URL, and at least one site URL. Category, description and logo can wait.
+2. Fill in the name and the Setup tab (every choice is explained below). The first save needs: a name (3 to 255 characters, unique), the app type, the authentication type, at least one callback URL (not needed when the device code sign-in is ticked), and at least one site URL. Category, description and logo can wait.
 3. Click **Save**. The portal creates the app and opens its edit page. The header now shows the **App ID** and the status **Not published**, and the Setup tab shows the **OAuth credentials** card.
 4. Click **Generate OAuth credentials** and copy the client ID and the secret (details below).
 
@@ -52,15 +52,25 @@ Choose the **OAuth** option (labelled API v4). The other two, **API key** and **
 
 The rest of this guide assumes OAuth. The authentication type is fixed after the first save, so decide before saving.
 
-### Grant type (nothing to choose)
+### Grant type
 
-There is no grant type selector for partner apps. Every app uses the **authorization code** grant with PKCE: a Scoro user signs in once in a browser and approves the scopes, and every token acts as that user, with that user's permissions. The client credentials grant (server-to-server, no user) is not available to partner apps. A headless job therefore still needs one browser sign-in; after that it runs unattended on refresh tokens (request `offline_access`, see `references/getting-started.md`). A job that stays paused for a long time may find its refresh token expired and need a new sign-in.
+There is no grant type selector for partner apps. Every app uses the **authorization code** grant with PKCE: a Scoro user signs in once in a browser and approves the scopes, and every token acts as that user, with that user's permissions. The client credentials grant (server-to-server, no user) is not available to partner apps.
+
+One addition is yours to switch on: **Allow sign-in with a device code**. It enables the OAuth device authorization grant for apps that cannot open a browser or receive a redirect: command-line tools, server-side apps and devices without a browser. The app shows a short code, and the user enters it on their Scoro site in any browser and approves. Tokens act as that user and are limited to the app's access, exactly as with the authorization code grant.
+
+- It is off by default. Tick it and save; an app that already has credentials keeps its client ID and secret. An app without the tick gets `unauthorized_client` when it asks for a device code.
+- It adds to the authorization code grant, so one app can use both.
+- While it is ticked, callback URLs are optional.
+- It is not offered for MCP apps.
+- The requests are in "Getting a token without a browser (device code)" in `references/getting-started.md`.
+
+A headless job therefore has two ways to its first token: the device code, or one browser sign-in with a localhost callback URL. After either it runs unattended on refresh tokens (request `offline_access`). A job that stays paused for a long time may find its refresh token expired and need a new sign-in.
 
 ### Callback URLs
 
 The URLs Scoro may redirect to after the user signs in. The `redirect_uri` in your authorization request must match one of them exactly.
 
-- 1 to 10 URLs; at least one is required.
+- Up to 10 URLs. At least one is required, unless **Allow sign-in with a device code** is ticked: then the list may be empty, and the app signs users in with device codes only.
 - Accepted: `https://` URLs (plain `http://` too), custom schemes for desktop and mobile apps such as `myapp://oauth`, and `localhost` or `127.0.0.1` with an optional port and path, with or without a scheme (`http://localhost:8080/callback`). Rejected: `javascript:`, `data:`, `vbscript:` and `file:` URLs, and any URL containing a space.
 - A server-side job that signs in once can use a localhost URL served by a throwaway script during that sign-in.
 - Removing a URL that a running integration still uses breaks its sign-in flow; the portal asks for confirmation.
@@ -141,7 +151,8 @@ On the saved app's Setup tab click **Generate OAuth credentials**. The portal cr
 | `client_secret` | Shown once when generated or rotated. Every portal app has one, so send it on token and refresh requests |
 | Authorization endpoint | `https://{yoursite}.scoro.com/auth/oauth/authorize` |
 | Token endpoint | `https://{yoursite}.scoro.com/auth/oauth/token` |
-| `redirect_uri` | One of the app's callback URLs, character for character |
+| Device authorization endpoint | `https://{yoursite}.scoro.com/auth/device_authorization` (only with **Allow sign-in with a device code** ticked) |
+| `redirect_uri` | One of the app's callback URLs, character for character. Not used by the device code flow |
 | `scope` in the authorization request | The scopes you need (within the app's access) plus `offline_access` for a refresh token |
 | API base URL | `https://{yoursite}.scoro.com/api/v4` (the bare host for a generated client) |
 
@@ -188,7 +199,8 @@ Click **Submit for review**. The portal saves the app first, then moves it to **
 - **Using the App ID as `client_id`.** Generate credentials and use the OAuth Client ID.
 - **Missing site URL.** No token is issued for a site that is not listed, for private apps and for public apps that are not yet published.
 - **Access left at the default.** Open Manage access, select exactly what the endpoints need, and verify with Copy scopes.
-- **Expecting a machine-to-machine grant.** Authorization code only: one browser sign-in, then `offline_access` refresh tokens.
+- **Expecting a machine-to-machine grant.** Every token belongs to a user: one sign-in (in a browser, or with a device code), then `offline_access` refresh tokens.
+- **Requesting a device code without enabling it.** `unauthorized_client` means the app does not have **Allow sign-in with a device code** ticked.
 - **Picking API key or User token.** Those are API v2; API v4 needs OAuth.
 - **`redirect_uri` that does not match a callback URL exactly.** The sign-in fails; add the URL to the app.
 - **Losing the secret.** It is shown once; rotate it with a grace period instead of guessing.
