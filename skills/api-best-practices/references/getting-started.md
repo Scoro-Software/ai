@@ -4,6 +4,7 @@
 - Registering a Developer Portal app
 - Generating a client from the OpenAPI schema
 - Getting a token
+- Getting a token without a browser (device code)
 - Refreshing the token
 - Making the first call
 - Multi-entity sites
@@ -14,7 +15,7 @@
 Register at [developers.scoro.com](https://developers.scoro.com) (Google or Microsoft sign-in). The full walkthrough, every option on the form and the publishing flow are in `references/developer-portal.md`. The short version:
 
 - Choose the **OAuth** (API v4) authentication type and, to start, the **Private** app type: private apps work without review on up to 3 Scoro sites you list. **Public** apps are reviewed by Scoro and then listed in the App Store for every customer.
-- Add at least one **callback URL** (your `redirect_uri`, matched exactly) and one **site URL**, the address of a Scoro site such as `https://{yoursite}.scoro.com`.
+- Add at least one **callback URL** (your `redirect_uri`, matched exactly) and one **site URL**, the address of a Scoro site such as `https://{yoursite}.scoro.com`. An app that cannot receive a redirect (a CLI, a server-side job, a device) ticks **Allow sign-in with a device code** instead; callback URLs are then optional.
 - Set the **access** (scopes) explicitly. A token can never hold more than the app's configured scopes — requesting more is silently narrowed to what is configured. `base:r` (reference data such as statuses, tax rates and `/users/me`) is added to every token automatically. In production, always request least-privilege scopes.
 - Save, then **Generate OAuth credentials**. The **client secret is shown once** — copy it immediately; if lost, rotate it from the portal with a grace period. The `client_id` is the **OAuth Client ID** on that card, not the App ID in the header.
 
@@ -155,7 +156,7 @@ Success looks like a `200` whose items match the filter. An unfiltered page, or 
 
 ## Getting a token
 
-Developer Portal apps use **OAuth 2.0 authorization code flow with PKCE** — a browser sign-in is required to obtain the first token. The client credentials grant is not available to partner apps.
+Developer Portal apps use **OAuth 2.0 authorization code flow with PKCE** by default — a browser sign-in on the machine running the app obtains the first token. An app that cannot open a browser or receive a redirect uses the **device code** flow in the next section. The client credentials grant is not available to partner apps.
 
 Flow:
 1. Build the authorization URL, `https://{yoursite}.scoro.com/auth/oauth/authorize`, with your `client_id` (the OAuth Client ID from the app's Setup tab), `redirect_uri` (one of the app's callback URLs, matched exactly), PKCE `code_challenge`, and requested `scope`. Include `offline_access` in scope to receive a refresh token. The user who signs in must belong to one of the app's site URLs.
@@ -167,6 +168,62 @@ The response contains:
 - `refresh_token` — use this to get new tokens without a browser (requires `offline_access` scope)
 - `expires_in` — access token lifetime in seconds. Access tokens are short-lived; use this value rather than assuming a lifetime.
 - `scope` — the scopes actually granted. Compare it with what you requested.
+
+## Getting a token without a browser (device code)
+
+Use the OAuth 2.0 **device authorization grant** (RFC 8628) when the app cannot open a browser or receive a redirect: a command-line tool, a server-side job, a device with no browser. The app shows a short code, and a Scoro user approves it in a browser on any device. Every token still acts as that user.
+
+**Enable it first.** The grant is off by default. In the Developer Portal, tick **Allow sign-in with a device code** on the app's Setup tab and save (see `references/developer-portal.md`). Without it the first request below answers `400 unauthorized_client`.
+
+1. Ask for a device code. Authenticate with HTTP Basic, `client_id` as the user name and `client_secret` as the password:
+
+   ```http
+   POST https://{yoursite}.scoro.com/auth/device_authorization
+   Authorization: Basic base64(client_id:client_secret)
+   Content-Type: application/x-www-form-urlencoded
+
+   scope=offline_access%20tasks%3Ar
+   ```
+
+   The response:
+
+   ```json
+   {
+     "device_code": "…",
+     "user_code": "BCDF-GHJK",
+     "verification_uri": "https://{yoursite}.scoro.com/auth/device",
+     "verification_uri_complete": "https://{yoursite}.scoro.com/auth/device?user_code=BCDF-GHJK",
+     "expires_in": 300,
+     "interval": 5
+   }
+   ```
+
+2. Show the user `verification_uri` and `user_code`, or `verification_uri_complete` as a link or QR code. Keep `device_code` to yourself. The user opens the address, signs in to Scoro, checks the app name and the access it asks for, and approves.
+3. Poll the token endpoint every `interval` seconds until it answers with tokens, with the same Basic authentication:
+
+   ```http
+   POST https://{yoursite}.scoro.com/auth/oauth/token
+   Authorization: Basic base64(client_id:client_secret)
+   Content-Type: application/x-www-form-urlencoded
+
+   grant_type=urn%3Aietf%3Aparams%3Aoauth%3Agrant-type%3Adevice_code&device_code=…
+   ```
+
+While the user has not decided, the answer is `400` with one of these `error` values:
+
+| `error` | Meaning | What to do |
+|---|---|---|
+| `authorization_pending` | The user has not approved yet | Wait `interval` seconds and poll again |
+| `access_denied` | The user cancelled | Stop; start again only if the user asks |
+| `expired_token` | `expires_in` (5 minutes) passed without approval | Stop polling and request a new device code |
+
+Scoro does not send `slow_down` today; a client written to RFC 8628 should still treat it as "add 5 seconds to the interval". Polling faster than `interval` gains nothing and may be rate limited.
+
+On approval the answer is the same token response as in "Getting a token". Request `offline_access` in step 1 to receive a refresh token; refreshing then works as described below. A device code issues tokens once.
+
+- `{yoursite}` must be one of the app's Site URLs, and the user approves on that same site. A code requested on one site cannot be approved on another.
+- Scopes behave as in the browser flow: the request is narrowed to the app's configured access, and `base:r` is always added.
+- The user code is 8 letters; the dash and letter case do not matter when the user types it.
 
 ## Refreshing the token
 
