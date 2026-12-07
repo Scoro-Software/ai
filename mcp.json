@@ -1,0 +1,25 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "scoro": {
+      "type": "streamable-http",
+      "url": "https://yourcompany.scoro.com/mcp/v2",
+      "extensions": {
+        "com.openai": {
+          "urlTemplates": [
+            "https://{site}.scoro.com/mcp/v2",
+            "https://{site}.scoro.ee/mcp/v2",
+            "https://{site}.scoro.lt/mcp/v2",
+            "https://{site}.scoro.lv/mcp/v2"
+          ],
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
+    }
+  }
+}

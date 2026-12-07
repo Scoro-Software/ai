@@ -6,7 +6,7 @@ The Scoro plugin for Claude. It connects Claude to your own Scoro site, so you c
 
 | Part | What it does | Who it is for |
 |---|---|---|
-| Scoro MCP server ([`.mcp.json`](./.mcp.json)) | Connects Claude to the MCP server of your Scoro site, which gives Claude tools for reading and changing your Scoro data | Everyone who works in Scoro |
+| Scoro MCP server ([`.mcp.json`](./.mcp.json) for Claude, [`mcp.json`](./mcp.json) for OpenAI) | Connects Claude to the MCP server of your Scoro site, which gives Claude tools for reading and changing your Scoro data | Everyone who works in Scoro |
 | API v4 skill ([`skills/`](./skills/)) | Teaches Claude how to write correct code against Scoro's public REST API | Developers building integrations |
 
 Claude uses the MCP tools for everyday requests such as "what is on my task list this week?" and the API skill when you are writing code against the REST API.
@@ -39,6 +39,19 @@ The plugin holds no passwords, API keys or tokens. The first time Claude connect
 | Claude chat (web, desktop and mobile apps) | Not connected by the plugin: chat skips a server whose address the user supplies | Loads |
 
 This follows Anthropic's [platform support table](https://claude.com/docs/plugins/platform-support) for plugins.
+
+## OpenAI plugins (Codex and ChatGPT)
+
+The same folder is also an [Agent Plugins](https://agent-plugins.org/specification) package for OpenAI. Each app reads its own files:
+
+| File | Read by | Site address |
+|---|---|---|
+| [`.claude-plugin/plugin.json`](./.claude-plugin/plugin.json) and [`.mcp.json`](./.mcp.json) | Claude | Asked for once as `site_hostname` and put into `https://${user_config.site_hostname}/mcp/v2` |
+| [`plugin.json`](./plugin.json) and [`mcp.json`](./mcp.json) | OpenAI | The user enters the URL when activating the plugin. It has to match one of the `urlTemplates`: `https://{site}.scoro.com/mcp/v2`, or the same with `.ee`, `.lt` or `.lv` |
+
+The `url` in `mcp.json` (`https://yourcompany.scoro.com/mcp/v2`) is only an example that matches a template. Sign-in uses OAuth with dynamic client registration, which every Scoro site offers at its `/mcp/auth/oauth/register` endpoint.
+
+Keep `version` the same in both `plugin.json` files.
 
 ## Install in Claude Code
 
