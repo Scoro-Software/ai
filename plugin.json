@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "scoro",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "description": "Connect your AI assistant to your Scoro site through the Scoro MCP server, and teach coding agents how to build on the Scoro API v4",
   "author": {
     "name": "Scoro",
@@ -17,8 +17,10 @@
       "interface": {
         "displayName": "Scoro",
         "shortDescription": "Work with your Scoro data",
-        "longDescription": "Connect to your own Scoro site and work with projects, tasks, time, quotes, invoices and contacts in plain language. Enter your Scoro site address, for example yourcompany.scoro.com, and sign in with your Scoro account. The plugin also teaches coding agents how to build on the Scoro API v4.",
+        "longDescription": "Scoro is a professional services automation platform designed for consultancies, agencies, IT, architecture, engineering and other service-based firms. This connector gives ChatGPT secure access to your own Scoro site, with the same permissions you have in Scoro.\n\nWith Scoro in ChatGPT you can:\n• Find projects, tasks, contacts, quotes, invoices, bills and expenses, and see a project's budget, phases and revenue forecast\n• Create and update projects, tasks, quotes, contacts, products and calendar events\n• Log and correct time, review timesheets, and see who is behind on hours, billable share and utilization across people, roles and teams\n• Find free time for meetings and schedule them\n• Upload files to tasks, projects and other records\n• Ask Scoro's built-in AI assistant questions that span several modules, or continue a conversation you started in Scoro\n\nTo connect, enter your Scoro site address (the first part of acme.scoro.com) and sign in with your Scoro account. ChatGPT only sees and changes what your Scoro user is allowed to.",
         "developerName": "Scoro",
+        "category": "Business & Operations",
+        "capabilities": ["Read", "Write"],
         "websiteURL": "https://www.scoro.com",
         "supportURL": "https://github.com/Scoro-Software/ai/issues",
         "privacyPolicyURL": "https://www.scoro.com/privacy-policy",
